@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RFP Completeness Scorecard :: Part 2</title>
+<style>
+  :root{
+    --bg:#EFF2F7; --bgCover:#ECE7E1;
+    --teal:#0D8A8C; --tealDark:#076E70; --red:#C84042; --orange:#E19041;
+    --navy:#2C3F67; --purple:#7B4B94; --ink:#1F2A37; --inkSoft:#475569;
+    --inkMute:#94A3B8;
+    --rule:#D6D9DE; --white:#FFFFFF; --beige:#E2D9D0; --mint:#D5DED9;
+    --green:#16A34A; --amber:#F59E0B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Calibri','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 18px 60px}
+
+  header{background:var(--bgCover);padding:32px 28px;border-radius:8px;margin-bottom:24px;position:relative;overflow:hidden}
+  header::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:var(--beige);right:-80px;top:-90px}
+  header::after{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:var(--mint);right:60px;top:60px}
+  .series{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:6px;position:relative;z-index:1}
+  .partmark{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:6px;margin-top:18px;position:relative;z-index:1}
+  h1{font-size:32px;font-weight:700;color:var(--ink);margin:6px 0 4px;position:relative;z-index:1;line-height:1.15}
+  .sub{font-size:18px;font-style:italic;color:var(--teal);margin:0 0 6px;position:relative;z-index:1}
+  .tag{font-size:13px;color:var(--inkSoft);position:relative;z-index:1;max-width:640px}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+  .ksa{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--inkSoft)}
+  .toggle{position:relative;width:38px;height:20px;background:var(--rule);border-radius:10px;cursor:pointer;transition:background .2s}
+  .toggle.on{background:var(--teal)}
+  .toggle::after{content:'';position:absolute;width:16px;height:16px;background:var(--white);border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .toggle.on::after{left:20px}
+  .progress-text{font-size:12px;color:var(--inkSoft)}
+  .progress-text b{color:var(--ink)}
+
+  .cat{background:var(--white);border:1px solid var(--rule);border-radius:8px;margin-bottom:16px;overflow:hidden}
+  .cat-head{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;border-left:5px solid var(--rule)}
+  .cat-head.teal{border-left-color:var(--teal)}
+  .cat-head.orange{border-left-color:var(--orange)}
+  .cat-head.navy{border-left-color:var(--navy)}
+  .cat-head.purple{border-left-color:var(--purple)}
+  .cat-head.red{border-left-color:var(--red)}
+  .cat-head:hover{background:#FAFBFC}
+  .cat-title{font-size:15px;font-weight:700;color:var(--ink)}
+  .cat-cnt{font-size:11px;color:var(--inkMute);font-weight:400;margin-left:8px}
+  .cat-meta{display:flex;align-items:center;gap:14px}
+  .cat-score{font-size:13px;font-weight:700;color:var(--inkSoft)}
+  .cat-chev{font-size:18px;color:var(--inkMute);transition:transform .2s}
+  .cat.open .cat-chev{transform:rotate(180deg)}
+  .cat-body{display:none;padding:0 22px 18px;border-top:1px solid var(--rule)}
+  .cat.open .cat-body{display:block}
+
+  .item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .item:last-child{border-bottom:0}
+  .item-text{flex:1;font-size:13px;color:var(--ink);line-height:1.4}
+  .item-text small{display:block;color:var(--inkSoft);font-size:11.5px;margin-top:2px;font-style:italic}
+
+  .choices{display:flex;gap:4px;flex-shrink:0}
+  .ch{padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid var(--rule);border-radius:4px;cursor:pointer;background:var(--white);color:var(--inkMute);transition:all .15s}
+  .ch:hover{border-color:var(--inkSoft);color:var(--ink)}
+  .ch.yes.sel{background:var(--green);border-color:var(--green);color:var(--white)}
+  .ch.partial.sel{background:var(--amber);border-color:var(--amber);color:var(--white)}
+  .ch.no.sel{background:var(--red);border-color:var(--red);color:var(--white)}
+
+  .actions{display:flex;justify-content:space-between;margin-top:24px;gap:10px;flex-wrap:wrap}
+  .btn{font-family:inherit;font-size:14px;font-weight:700;padding:11px 22px;border-radius:6px;border:0;cursor:pointer;letter-spacing:.5px}
+  .btn-primary{background:var(--teal);color:var(--white)}
+  .btn-primary:hover{background:var(--tealDark)}
+  .btn-primary:disabled{background:#9DB7B8;cursor:not-allowed}
+  .btn-ghost{background:transparent;color:var(--inkSoft);border:1px solid var(--rule)}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--inkSoft)}
+
+  .result{display:none;margin-top:28px;background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .result.show{display:block}
+  .reshead{background:var(--teal);color:var(--white);padding:24px 28px}
+  .reshead .lbl{font-size:11px;font-weight:700;letter-spacing:6px;opacity:.9}
+  .reshead .big{font-size:48px;font-weight:700;margin-top:4px;line-height:1}
+  .reshead .out{font-size:14px;opacity:.9;margin-left:6px}
+  .reshead .verdict{font-size:16px;font-style:italic;margin-top:10px;opacity:.95}
+  .resbody{padding:22px 28px}
+
+  .catgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+  .catpill{padding:12px 14px;border:1px solid var(--rule);border-radius:6px;display:flex;justify-content:space-between;align-items:center;background:#FAFBFC}
+  .catpill .nm{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .catpill .sc{font-size:13px;font-weight:700}
+  .catpill .bar{flex:1;height:6px;background:var(--rule);border-radius:3px;margin:0 12px;position:relative;overflow:hidden}
+  .catpill .bar i{position:absolute;left:0;top:0;height:100%;border-radius:3px}
+
+  h3.sec{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:5px;margin:18px 0 10px}
+  .fixlist{list-style:none;padding:0;margin:0}
+  .fixlist li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--ink)}
+  .fixlist li:last-child{border-bottom:0}
+  .fixlist .num{font-weight:700;color:var(--orange);min-width:24px}
+  .fixlist small{display:block;color:var(--inkSoft);font-style:italic;margin-top:2px;font-size:12px}
+
+  footer{margin-top:30px;padding:20px 0;border-top:1px solid var(--rule);font-size:12px;color:var(--inkSoft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  @media(max-width:680px){
+    h1{font-size:24px}
+    .item{flex-direction:column;align-items:flex-start}
+    .choices{margin-top:6px}
+    .catgrid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="series">THE DEVELOPER'S CONTRACT PLAYBOOK</div>
+    <div class="partmark">PART 02 :: INTERACTIVE TOOL</div>
+    <h1>RFP Completeness Scorecard</h1>
+    <p class="sub">Where the document is complete, bidders price the work. Where it isn't, they price the gaps.</p>
+    <p class="tag">Forty items across six categories. Mark each one Yes, Partial, or No for your draft RFP. You'll get a score, a category breakdown, and three priority fixes.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="ksa">
+      <span>KSA mode</span>
+      <div class="toggle on" id="ksaToggle" onclick="toggleKSA()" title="Include KSA pre-conditions in scoring"></div>
+      <span style="opacity:.7">REGA · Mostadam · Vision 2030</span>
+    </div>
+    <div class="progress-text"><b id="answeredCount">0</b> / <span id="totalCount">40</span> items scored</div>
+  </div>
+
+  <div id="categories"></div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="resetAll()">Reset</button>
+    <button class="btn btn-primary" id="scoreBtn" onclick="showResult()" disabled>See my score</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="reshead">
+      <div class="lbl">YOUR RFP COMPLETENESS SCORE</div>
+      <div><span class="big" id="bigScore">0</span><span class="out">out of 100</span></div>
+      <div class="verdict" id="verdict">...</div>
+    </div>
+    <div class="resbody">
+      <h3 class="sec">CATEGORY BREAKDOWN</h3>
+      <div class="catgrid" id="catBreak"></div>
+
+      <h3 class="sec">YOUR THREE PRIORITY FIXES</h3>
+      <ul class="fixlist" id="fixList"></ul>
+
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="scrollTop()">Back to scorecard</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span><b>Thamer AlMujalli</b> · PMO-CP · PMI-CP · PMP · P6</span>
+    <span>The Developer's Contract Playbook · Part 2 of 5</span>
+  </footer>
+
+</div>
+
+<script>
+const CATEGORIES = [
+  {
+    id:"scope", color:"teal", label:"Scope clarity",
+    items:[
+      { t:"Deliverables defined in measurable terms, not adjectives.", h:"Quantities, performance specs, acceptance tests, not 'high quality finishes'." },
+      { t:"Explicit exclusions list.", h:"What is NOT in scope, written down." },
+      { t:"Interfaces with other contracts named and mapped.", h:"Who owns each interface, when handover happens." },
+      { t:"Owner-supplied items listed with delivery dates.", h:"FF&E, AV, IT, signage, owner-procured equipment." },
+      { t:"Site information package complete.", h:"Surveys, geotech, existing services, environmental." },
+      { t:"Completion criteria defined for each milestone.", h:"What 'complete' means, who verifies, what evidence." },
+      { t:"Defects liability period and obligations defined.", h:"Length, scope, remediation procedure, retention." },
+      { t:"Quality benchmarks and acceptance tests specified.", h:"Standards referenced, test procedures, sample approvals." }
+    ]
+  },
+  {
+    id:"conditions", color:"orange", label:"Conditions of contract and risk",
+    items:[
+      { t:"Form of contract identified.", h:"FIDIC Red, Yellow, Silver, Gold, or bespoke." },
+      { t:"Particular Conditions or bespoke amendments included.", h:"The places where risk allocation actually happens." },
+      { t:"Notice provisions and time-bar clauses clear.", h:"28-day clock for Contractor notices, consequences stated." },
+      { t:"Liquidated damages quantified and capped.", h:"Daily/weekly rates, overall cap, basis of calculation." },
+      { t:"Performance security requirements specified.", h:"Form (bond/guarantee), amount, trigger conditions." },
+      { t:"Insurance schedule with limits.", h:"CAR, third party, professional indemnity, named insureds." },
+      { t:"Governing law and dispute resolution defined.", h:"KSA law or other, DAB procedure, arbitration seat." }
+    ]
+  },
+  {
+    id:"schedule", color:"navy", label:"Schedule and milestones",
+    items:[
+      { t:"Completion date based on real permitting and lead times.", h:"Not board ambition. Built from the schedule baseline." },
+      { t:"Key dates and LD-bearing milestones distinguished.", h:"Which dates carry consequences, which are informational." },
+      { t:"Float ownership clause included.", h:"Owner, Contractor, or shared. Stated explicitly." },
+      { t:"Sectional completion defined where applicable.", h:"For phased projects: completion criteria per section." },
+      { t:"Schedule submission requirements specified.", h:"P6 baseline, monthly updates, narrative, look-aheads." },
+      { t:"Milestone-payment linkage defined.", h:"Payment triggers tied to measurable progress, not assumptions." }
+    ]
+  },
+  {
+    id:"pricing", color:"purple", label:"Pricing and evaluation",
+    items:[
+      { t:"Pricing structure matches the delivery method.", h:"Lump sum, BoQ, GMP, unit rates. Match to design maturity." },
+      { t:"Bill of Quantities or Schedule of Rates provided.", h:"For unit-rate or BoQ contracts." },
+      { t:"Provisional sums and prime cost items identified.", h:"Items deferred to PC sums, with caps and procedures." },
+      { t:"Currency, inflation, and tax provisions stated.", h:"SAR/USD, VAT treatment, Zakat, customs, inflation indices." },
+      { t:"Technical/commercial evaluation weighting stated.", h:"Two-envelope process, thresholds, scoring methodology." },
+      { t:"Bidder qualifications and submittals defined.", h:"Financial capacity, experience, team CVs, method statements." },
+      { t:"Clarifications and qualifications process defined.", h:"How bidders ask questions, deadlines, how answers are shared." }
+    ]
+  },
+  {
+    id:"submittals", color:"red", label:"Bidder qualifications and submittals",
+    items:[
+      { t:"Minimum experience and capacity requirements stated.", h:"Number of comparable projects, value, sector." },
+      { t:"Financial capacity requirements stated.", h:"Revenue thresholds, net worth, bank references." },
+      { t:"Required certifications listed.", h:"ISO 9001/14001/45001, MOMRA classification, others." },
+      { t:"Key personnel CVs required with named roles.", h:"PM, CM, planning, QA/QC, HSE, by name and CV." },
+      { t:"Method statement requirements specified.", h:"Approach, sequencing, key risks, mitigations." },
+      { t:"Submission format and deadlines clear.", h:"Number of copies, electronic format, deadline, place of submission." }
+    ]
+  },
+  {
+    id:"ksa", color:"red", label:"KSA regulatory pre-conditions",
+    items:[
+      { t:"REGA registration mapped to schedule.", h:"Project registration and ongoing compliance for residential development." },
+      { t:"Mostadam certification path defined.", h:"Target level (Silver/Gold), evidence requirements." },
+      { t:"Balady, NWC, Saudi Energy permitting paths listed.", h:"Approvals required, sequence, owner vs contractor responsibility." },
+      { t:"ZATCA / VAT / customs treatment defined.", h:"VAT applicability, Zakat, customs duties on imported plant." },
+      { t:"HRSD / Saudization compliance requirements stated.", h:"Nitaqat band, wage protection, work permits." },
+      { t:"Najiz contract registration noted.", h:"Electronic registration, dispute paths, e-signature requirements." }
+    ]
+  }
+];
+
+let answers = {};
+let ksaMode = true;
+let openCategories = new Set(); // track which categories are expanded
+
+function init(){
+  document.getElementById('totalCount').textContent = totalItems();
+  render();
+}
+
+function totalItems(){
+  return CATEGORIES.filter(c => ksaMode || c.id !== 'ksa')
+    .reduce((sum, c) => sum + c.items.length, 0);
+}
+
+function answeredItems(){
+  let n = 0;
+  for (const c of CATEGORIES){
+    if (!ksaMode && c.id === 'ksa') continue;
+    for (let i = 0; i < c.items.length; i++){
+      if (answers[`${c.id}.${i}`]) n++;
+    }
+  }
+  return n;
+}
+
+function toggleKSA(){
+  ksaMode = !ksaMode;
+  document.getElementById('ksaToggle').classList.toggle('on', ksaMode);
+  document.getElementById('totalCount').textContent = totalItems();
+  updateCount();
+  // Re-render to show/hide KSA category
+  render();
+}
+
+function updateCount(){
+  const n = answeredItems();
+  const t = totalItems();
+  document.getElementById('answeredCount').textContent = n;
+  document.getElementById('scoreBtn').disabled = n < t * 0.5;
+}
+
+function setAnswer(catId, idx, value){
+  answers[`${catId}.${idx}`] = value;
+  // Update only the affected item buttons
+  const itemEl = document.querySelector(`[data-key="${catId}.${idx}"]`);
+  if (itemEl){
+    itemEl.querySelectorAll('.ch').forEach(b => b.classList.remove('sel'));
+    itemEl.querySelector(`.ch.${value}`).classList.add('sel');
+  }
+  // Update score on category head
+  const catScore = scoreCategory(CATEGORIES.find(c => c.id === catId));
+  const headScore = document.querySelector(`[data-cat="${catId}"] .cat-score`);
+  if (headScore) headScore.textContent = `${catScore.pct}%`;
+  updateCount();
+}
+
+function toggleCategory(catId){
+  const el = document.querySelector(`[data-cat="${catId}"]`);
+  el.classList.toggle('open');
+  if (el.classList.contains('open')) openCategories.add(catId);
+  else openCategories.delete(catId);
+}
+
+function scoreCategory(cat){
+  let earned = 0;
+  let max = 0;
+  for (let i = 0; i < cat.items.length; i++){
+    max += 2;
+    const v = answers[`${cat.id}.${i}`];
+    if (v === 'yes') earned += 2;
+    else if (v === 'partial') earned += 1;
+  }
+  return { earned, max, pct: Math.round((earned / max) * 100) };
+}
+
+function render(){
+  const root = document.getElementById('categories');
+  const visibleCats = CATEGORIES.filter(c => ksaMode || c.id !== 'ksa');
+  root.innerHTML = visibleCats.map(c => {
+    const sc = scoreCategory(c);
+    const isOpen = openCategories.has(c.id);
+    return `
+      <div class="cat ${isOpen ? 'open' : ''}" data-cat="${c.id}">
+        <div class="cat-head ${c.color}" onclick="toggleCategory('${c.id}')">
+          <div>
+            <span class="cat-title">${c.label}</span>
+            <span class="cat-cnt">${c.items.length} items</span>
+          </div>
+          <div class="cat-meta">
+            <span class="cat-score">${sc.pct}%</span>
+            <span class="cat-chev">▾</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          ${c.items.map((it, i) => {
+            const key = `${c.id}.${i}`;
+            const cur = answers[key];
+            return `
+              <div class="item" data-key="${key}">
+                <div class="item-text">
+                  ${it.t}
+                  <small>${it.h}</small>
+                </div>
+                <div class="choices">
+                  <button class="ch yes ${cur==='yes'?'sel':''}" onclick="setAnswer('${c.id}',${i},'yes')">YES</button>
+                  <button class="ch partial ${cur==='partial'?'sel':''}" onclick="setAnswer('${c.id}',${i},'partial')">PARTIAL</button>
+                  <button class="ch no ${cur==='no'?'sel':''}" onclick="setAnswer('${c.id}',${i},'no')">NO</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateCount();
+}
+
+function resetAll(){
+  answers = {};
+  document.getElementById('result').classList.remove('show');
+  render();
+}
+
+function scrollTop(){
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function verdictFor(score){
+  if (score >= 85) return "Tender-ready. The bidders will price the work, not the gaps.";
+  if (score >= 70) return "Close to ready. Fix the highest-impact gaps before issuing.";
+  if (score >= 55) return "Needs work. Issuing this RFP now will buy variations later.";
+  if (score >= 40) return "Significant gaps. Hold the tender until the document carries the risk.";
+  return "Early draft. This document is not yet a tender.";
+}
+
+function showResult(){
+  // Calculate total score
+  const visibleCats = CATEGORIES.filter(c => ksaMode || c.id !== 'ksa');
+  let totalEarned = 0;
+  let totalMax = 0;
+  const catScores = [];
+  for (const c of visibleCats){
+    const sc = scoreCategory(c);
+    totalEarned += sc.earned;
+    totalMax += sc.max;
+    catScores.push({ label: c.label, color: c.color, ...sc });
+  }
+  const total = Math.round((totalEarned / totalMax) * 100);
+
+  document.getElementById('bigScore').textContent = total;
+  document.getElementById('verdict').textContent = verdictFor(total);
+
+  // Category breakdown
+  const colorMap = { teal:'#0D8A8C', orange:'#E19041', navy:'#2C3F67', purple:'#7B4B94', red:'#C84042' };
+  document.getElementById('catBreak').innerHTML = catScores.map(c => `
+    <div class="catpill">
+      <span class="nm">${c.label}</span>
+      <div class="bar"><i style="width:${c.pct}%;background:${colorMap[c.color]}"></i></div>
+      <span class="sc" style="color:${colorMap[c.color]}">${c.pct}%</span>
+    </div>
+  `).join('');
+
+  // Three priority fixes: lowest-scoring "no" items, weighted by category importance
+  const allGaps = [];
+  for (const c of visibleCats){
+    for (let i = 0; i < c.items.length; i++){
+      const v = answers[`${c.id}.${i}`];
+      if (v === 'no') allGaps.push({ severity: 2, c, i });
+      else if (v === 'partial') allGaps.push({ severity: 1, c, i });
+    }
+  }
+  allGaps.sort((a,b) => b.severity - a.severity);
+  const top3 = allGaps.slice(0, 3);
+
+  document.getElementById('fixList').innerHTML = top3.length === 0
+    ? '<li style="color:var(--inkSoft);font-style:italic">No gaps flagged. The RFP looks complete.</li>'
+    : top3.map((g, idx) => `
+      <li>
+        <span class="num">0${idx+1}</span>
+        <span>
+          <b>${g.c.label}:</b> ${g.c.items[g.i].t}
+          <small>${g.c.items[g.i].h}</small>
+        </span>
+      </li>
+    `).join('');
+
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+init();
+</script>
+</body>
+</html>
